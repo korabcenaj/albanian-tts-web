@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: albanian-tts-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: albanian-tts-backend
+  template:
+    metadata:
+      labels:
+        app: albanian-tts-backend
+    spec:
+      containers:
+      - name: backend
+          image: 192.168.1.10:30500/albanian-tts-backend:latest
+        ports:
+        - containerPort: 8000
+        volumeMounts:
+        - name: audio-files
+          mountPath: /app/audio_files
+      volumes:
+      - name: audio-files
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: albanian-tts-backend
+spec:
+  type: NodePort
+  selector:
+    app: albanian-tts-backend
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+      nodePort: 30080
